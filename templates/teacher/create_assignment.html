@@ -1,0 +1,66 @@
+{% extends 'layout.html' %}
+
+{% block title %}Create Assignment - Quiz Platform{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 700px; margin: 2rem auto;">
+    <div style="margin-bottom: 1.5rem;">
+        <a href="{{ url_for('teacher.view_assignments') }}" style="color: #666; text-decoration: none; font-size: 0.9rem;">← Back to Assignments</a>
+    </div>
+
+    <h2 style="color: var(--accent-color); margin-bottom: 1.5rem;">Create New Assignment</h2>
+    
+    <form method="POST" enctype="multipart/form-data" action="{{ url_for('teacher.create_assignment') }}">
+        <div class="form-group">
+            <label for="title">Assignment Title <span style="color: #ff4d4f;">*</span></label>
+            <input type="text" id="title" name="title" required placeholder="e.g. Database Systems Lab 3">
+        </div>
+        
+        <div class="form-group">
+            <label for="description">Instructions / Description</label>
+            <textarea id="description" name="description" rows="5" style="width: 100%; padding: 0.75rem; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; font-family: inherit;" placeholder="Provide details, instructions or guidelines for the submission..."></textarea>
+        </div>
+        
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+            <div class="form-group">
+                <label for="standard">Target Standard <span style="color: #ff4d4f;">*</span></label>
+                <select id="standard" name="standard" required>
+                    <option value="" disabled selected>Select standard</option>
+                    {% for std in standards %}
+                        <option value="{{ std }}">{{ std }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="division">Target Division <span style="color: #ff4d4f;">*</span></label>
+                <select id="division" name="division" required>
+                    {% for div in divisions %}
+                        <option value="{{ div }}">{% if div == 'BOTH' %}Both{% else %}{{ div }}{% endif %}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+        
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+            <div class="form-group">
+                <label for="max_marks">Maximum Marks <span style="color: #ff4d4f;">*</span></label>
+                <input type="number" id="max_marks" name="max_marks" min="1" value="100" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="deadline">Submission Deadline <span style="color: #ff4d4f;">*</span></label>
+                <input type="datetime-local" id="deadline" name="deadline" required>
+            </div>
+        </div>
+        
+        <div class="form-group" style="margin-top: 1rem;">
+            <label for="file">Attach Worksheet/Reference (Optional)</label>
+            <input type="file" id="file" name="file" style="display: block; width: 100%; border: 1px solid #ccc; padding: 0.5rem; border-radius: 4px; background-color: #fafafa;">
+            <p style="font-size: 0.8rem; color: #666; margin-top: 0.3rem;">Allowed formats: PDF, PNG, JPG, JPEG, DOC, DOCX. Max 10MB.</p>
+        </div>
+        
+        <button type="submit" class="btn" style="width: 100%; margin-top: 1.5rem; padding: 0.9rem; font-size: 1rem;">Post Assignment</button>
+    </form>
+</div>
+{% endblock %}

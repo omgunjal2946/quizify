@@ -1,0 +1,48 @@
+{% extends 'layout.html' %}
+
+{% block title %}Teacher Registration - Quiz Platform{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 600px; margin: 2rem auto;">
+    <h2 style="text-align: center; color: var(--accent-color); margin-bottom: 1.5rem;">Teacher Registration</h2>
+    <form method="POST" action="{{ url_for('auth.register_teacher') }}">
+        <div class="form-group">
+            <label for="name">Full Name <span style="color: #ff4d4f;">*</span></label>
+            <input type="text" id="name" name="name" required>
+        </div>
+        <div class="form-group">
+            <label for="email">Email <span style="color: #ff4d4f;">*</span></label>
+            <input type="email" id="email" name="email" required>
+        </div>
+        
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+            <div class="form-group">
+                <label for="password">Password <span style="color: #ff4d4f;">*</span></label>
+                <input type="password" id="password" name="password" required>
+            </div>
+            <div class="form-group">
+                <label for="confirm_password">Confirm Password <span style="color: #ff4d4f;">*</span></label>
+                <input type="password" id="confirm_password" name="confirm_password" required>
+            </div>
+        </div>
+        
+        <div class="form-group">
+            <label for="security_question">Security Question <span style="color: #ff4d4f;">*</span></label>
+            <select id="security_question" name="security_question" required>
+                <option value="" disabled selected>Select a security question</option>
+                <option value="What is your mother's maiden name?">What is your mother's maiden name?</option>
+                <option value="What was the name of your first pet?">What was the name of your first pet?</option>
+                <option value="What city were you born in?">What city were you born in?</option>
+                <option value="What was the name of your first school?">What was the name of your first school?</option>
+                <option value="What is your favorite book?">What is your favorite book?</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="security_answer">Security Answer <span style="color: #ff4d4f;">*</span></label>
+            <input type="text" id="security_answer" name="security_answer" required>
+        </div>
+        
+        <button type="submit" class="btn" style="width: 100%; margin-top: 1rem;">Register as Teacher</button>
+    </form>
+</div>
+{% endblock %}

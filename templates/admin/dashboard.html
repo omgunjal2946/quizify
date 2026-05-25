@@ -1,0 +1,25 @@
+{% extends 'layout.html' %}
+
+{% block title %}Admin Dashboard - Quiz Platform{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2 style="margin-top: 0; color: #dc3545;">Admin Control Panel</h2>
+    <p>System Overview</p>
+    
+    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 2rem; margin-top: 2rem; text-align: center;">
+        <div style="background-color: var(--section-bg); padding: 2rem; border-radius: 8px;">
+            <div style="font-size: 3rem; font-weight: bold; color: var(--accent-color);">{{ students_count }}</div>
+            <div style="color: #666;">Registered Students</div>
+        </div>
+        <div style="background-color: var(--section-bg); padding: 2rem; border-radius: 8px;">
+            <div style="font-size: 3rem; font-weight: bold; color: var(--accent-color);">{{ teachers_count }}</div>
+            <div style="color: #666;">Registered Teachers</div>
+        </div>
+        <div style="background-color: var(--section-bg); padding: 2rem; border-radius: 8px;">
+            <div style="font-size: 3rem; font-weight: bold; color: var(--accent-color);">{{ quizzes_count }}</div>
+            <div style="color: #666;">Total Quizzes Active</div>
+        </div>
+    </div>
+</div>
+{% endblock %}

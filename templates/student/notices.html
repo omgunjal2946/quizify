@@ -1,0 +1,55 @@
+{% extends 'layout.html' %}
+
+{% block title %}Notices - Quiz Platform{% endblock %}
+
+{% block content %}
+<div style="max-width: 800px; margin: 0 auto;">
+
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+        <h2 style="margin: 0;">📢 Important Notices</h2>
+        <span style="font-size: 0.9rem; color: #888;">Showing notices for your class</span>
+    </div>
+
+    {% if notices %}
+        <div style="display: flex; flex-direction: column; gap: 1rem;">
+            {% for notice in notices %}
+            <div class="card" style="margin-bottom: 0; border-left: 4px solid
+                {% if loop.index % 3 == 1 %}var(--accent-color)
+                {% elif loop.index % 3 == 2 %}#f0a500
+                {% else %}#28a745{% endif %}; animation: fadeIn 0.3s ease {{ loop.index0 * 0.05 }}s both;">
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 0.5rem;">
+                    <h4 style="margin: 0 0 0.5rem; font-size: 1.05rem;">{{ notice.title }}</h4>
+                    <div style="display: flex; gap: 0.5rem; flex-shrink: 0;">
+                        {% if notice.standard %}
+                        <span style="font-size: 0.78rem; background: var(--section-bg); padding: 0.15rem 0.5rem; border-radius: 12px;">📚 {{ notice.standard }}</span>
+                        {% endif %}
+                        {% if notice.division %}
+                        <span style="font-size: 0.78rem; background: var(--section-bg); padding: 0.15rem 0.5rem; border-radius: 12px;">🏫 Div {{ notice.division }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+                <p style="margin: 0 0 1rem; color: #444; white-space: pre-wrap; line-height: 1.6;">{{ notice.message }}</p>
+                <p style="margin: 0; font-size: 0.8rem; color: #aaa;">
+                    🕐 Posted on {{ notice.created_at.strftime('%d %b %Y at %I:%M %p') }}
+                </p>
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="card" style="text-align: center; color: #888; padding: 3rem;">
+            <div style="font-size: 3rem; margin-bottom: 1rem;">📭</div>
+            <h3 style="margin: 0 0 0.5rem;">No notices yet</h3>
+            <p style="margin: 0;">Your teacher hasn't posted any notices for your class yet. Check back later!</p>
+        </div>
+    {% endif %}
+</div>
+
+{% block extra_head %}
+<style>
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+</style>
+{% endblock %}
+{% endblock %}

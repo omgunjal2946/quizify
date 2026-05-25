@@ -1,0 +1,36 @@
+{% extends 'layout.html' %}
+
+{% block title %}Leaderboard - Quiz Platform{% endblock %}
+
+{% block content %}
+<h2>Leaderboard</h2>
+<p style="color: #666; margin-bottom: 2rem;">Only showing results from your standard and division.</p>
+
+{% if quizzes_data %}
+    {% for q_id, data in quizzes_data.items() %}
+        <section style="background-color: var(--bg-color); border: 1px solid #eee;">
+            <h3 style="color: var(--accent-color); margin-top: 0;">{{ data.quiz.title }}</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th style="width: 10%;">Rank</th>
+                        <th>Student Name</th>
+                        <th>Score</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for entry in data.entries %}
+                    <tr>
+                        <td style="font-weight: bold;">#{{ loop.index }}</td>
+                        <td>{{ entry.user.name }}</td>
+                        <td>{{ entry.score }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </section>
+    {% endfor %}
+{% else %}
+    <p>No leaderboard data available yet.</p>
+{% endif %}
+{% endblock %}

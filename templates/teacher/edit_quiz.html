@@ -1,0 +1,184 @@
+{% extends 'layout.html' %}
+
+{% block title %}Edit Quiz - Quiz Platform{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 800px; margin: 0 auto;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+        <h2 style="color: var(--accent-color); margin: 0;">Edit Quiz</h2>
+        <a href="{{ url_for('teacher.dashboard') }}" class="btn btn-secondary" style="padding: 0.4rem 0.9rem;">← Back</a>
+    </div>
+
+    <form method="POST" action="{{ url_for('teacher.edit_quiz', quiz_id=quiz.id) }}">
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+            <div class="form-group">
+                <label for="title">Quiz Title</label>
+                <input type="text" id="title" name="title" required value="{{ quiz.title }}">
+            </div>
+            <div class="form-group">
+                <label for="category">Category</label>
+                <input type="text" id="category" name="category" required value="{{ quiz.category }}">
+            </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 1rem;">
+            <div class="form-group">
+                <label for="duration">Duration (mins)</label>
+                <input type="number" id="duration" name="duration" min="1" required value="{{ quiz.duration }}">
+            </div>
+            <div class="form-group">
+                <label for="standard">Target Standard</label>
+                <select id="standard" name="standard" required>
+                    <option value="" disabled>Select standard</option>
+                    <option value="FE" {% if quiz.standard == 'FE' %}selected{% endif %}>FE</option>
+                    <option value="SE" {% if quiz.standard == 'SE' %}selected{% endif %}>SE</option>
+                    <option value="TE" {% if quiz.standard == 'TE' %}selected{% endif %}>TE</option>
+                    <option value="BE" {% if quiz.standard == 'BE' %}selected{% endif %}>BE</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="division">Target Division</label>
+                <select id="division" name="division" required>
+                    <option value="A"    {% if quiz.division == 'A'    %}selected{% endif %}>A</option>
+                    <option value="B"    {% if quiz.division == 'B'    %}selected{% endif %}>B</option>
+                    <option value="BOTH" {% if quiz.division == 'BOTH' %}selected{% endif %}>Both</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="deadline">Quiz Deadline</label>
+                <input type="datetime-local" id="deadline" name="deadline" required value="{% if quiz.deadline %}{{ quiz.deadline.strftime('%Y-%m-%dT%H:%M') }}{% endif %}">
+            </div>
+        </div>
+
+        <hr style="border: 0; border-top: 1px solid #eee; margin: 2rem 0;">
+
+        <div id="questions-container">
+            {% for question in quiz.questions %}
+            {% set q_num = loop.index %}
+            <div class="card" style="background-color: var(--section-bg); border: none; position: relative;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+                    <h4 style="margin: 0;">Question {{ q_num }}</h4>
+                    <button type="button" class="remove-question btn btn-secondary"
+                            style="color: #dc3545 !important; padding: 0.2rem 0.6rem; font-size: 0.8rem;">✕ Remove</button>
+                </div>
+                <div class="form-group">
+                    <label>Question Text</label>
+                    <input type="text" name="q{{ q_num }}_text" required value="{{ question.question_text }}">
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                    {% for option in question.options %}
+                    {% set opt_num = loop.index %}
+                    <div class="form-group">
+                        <label>Option {{ opt_num }}
+                            <input type="radio" name="q{{ q_num }}_correct" value="{{ opt_num }}"
+                                   {% if option.is_correct %}checked{% endif %}
+                                   style="width: auto;">
+                        </label>
+                        <input type="text" name="q{{ q_num }}_opt{{ opt_num }}" required value="{{ option.option_text }}">
+                    </div>
+                    {% endfor %}
+                    {# Pad to exactly 4 option slots if fewer options exist #}
+                    {% for pad in range(question.options|length + 1, 5) %}
+                    <div class="form-group">
+                        <label>Option {{ loop.index + question.options|length }}
+                            <input type="radio" name="q{{ q_num }}_correct" value="{{ loop.index + question.options|length }}" style="width: auto;">
+                        </label>
+                        <input type="text" name="q{{ q_num }}_opt{{ loop.index + question.options|length }}" required>
+                    </div>
+                    {% endfor %}
+                </div>
+                <p style="font-size: 0.8rem; color: #666;">* Select the radio button next to the correct option.</p>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div style="margin-bottom: 2rem; text-align: center;">
+            <button type="button" id="add-question-btn" class="btn btn-secondary">+ Add Question</button>
+        </div>
+
+        <button type="submit" class="btn" style="width: 100%; padding: 1rem;">Save Changes</button>
+    </form>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    // Count existing questions rendered server-side
+    let questionCount = document.querySelectorAll('#questions-container .card').length;
+
+    // Add new blank question
+    document.getElementById('add-question-btn').addEventListener('click', () => {
+        questionCount++;
+        const container = document.getElementById('questions-container');
+        const qHtml = `
+            <div class="card" style="background-color: var(--section-bg); border: none; position: relative;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+                    <h4 style="margin: 0;">Question ${questionCount}</h4>
+                    <button type="button" class="remove-question btn btn-secondary"
+                            style="color: #dc3545 !important; padding: 0.2rem 0.6rem; font-size: 0.8rem;">✕ Remove</button>
+                </div>
+                <div class="form-group">
+                    <label>Question Text</label>
+                    <input type="text" name="q${questionCount}_text" required>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                    ${[1,2,3,4].map(i => `
+                    <div class="form-group">
+                        <label>Option ${i}
+                            <input type="radio" name="q${questionCount}_correct" value="${i}" ${i===1?'required':''} style="width: auto;">
+                        </label>
+                        <input type="text" name="q${questionCount}_opt${i}" required>
+                    </div>`).join('')}
+                </div>
+                <p style="font-size: 0.8rem; color: #666;">* Select the radio button next to the correct option.</p>
+            </div>`;
+        container.insertAdjacentHTML('beforeend', qHtml);
+        attachRemoveListeners();
+        renumberQuestions();
+    });
+
+    // Remove question
+    function attachRemoveListeners() {
+        document.querySelectorAll('.remove-question').forEach(btn => {
+            btn.onclick = function() {
+                if (document.querySelectorAll('#questions-container .card').length <= 1) {
+                    alert('A quiz must have at least one question.');
+                    return;
+                }
+                this.closest('.card').remove();
+                renumberQuestions();
+            };
+        });
+    }
+
+    // Renumber questions after removal so field names stay sequential
+    function renumberQuestions() {
+        const cards = document.querySelectorAll('#questions-container .card');
+        questionCount = cards.length;
+        cards.forEach((card, idx) => {
+            const n = idx + 1;
+            card.querySelector('h4').textContent = `Question ${n}`;
+            card.querySelectorAll('input[type="text"], textarea').forEach(inp => {
+                const m = inp.name.match(/^q\d+_(text|opt\d+)$/);
+                if (m) inp.name = `q${n}_${m[1]}`;
+            });
+            const radios = card.querySelectorAll('input[type="radio"]');
+            radios.forEach(r => { r.name = `q${n}_correct`; });
+            card.querySelectorAll('label').forEach(lbl => {
+                const optMatch = lbl.textContent.trim().match(/^Option (\d+)/);
+                const optTxtInp = lbl.nextElementSibling;
+                const radio = lbl.querySelector('input[type="radio"]');
+                if (optMatch && optTxtInp) {
+                    const o = optMatch[1];
+                    optTxtInp.name = `q${n}_opt${o}`;
+                    if (radio) radio.value = o;
+                }
+            });
+        });
+    }
+
+    attachRemoveListeners();
+</script>
+{% endblock %}

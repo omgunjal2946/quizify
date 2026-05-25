@@ -1,0 +1,48 @@
+{% extends 'layout.html' %}
+
+{% block title %}View/Edit Session - Quiz Platform{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 800px; margin: 0 auto;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+        <h2 style="color: var(--accent-color); margin: 0;">Attendance Session</h2>
+        <a href="{{ url_for('teacher.attendance') }}" class="btn btn-secondary" style="padding: 0.4rem 0.9rem;">← Back</a>
+    </div>
+
+    <div style="background: var(--section-bg); padding: 1rem; border-radius: 8px; margin-bottom: 2rem;">
+        <p style="margin: 0 0 0.5rem;"><strong>Class:</strong> {{ att_session.standard }} - {{ att_session.division }}</p>
+        <p style="margin: 0 0 0.5rem;"><strong>Date:</strong> {{ att_session.date.strftime('%d %b %Y') }}</p>
+        <p style="margin: 0;"><strong>Summary:</strong> <span style="color: #28a745;">{{ present }} Present</span> / <span style="color: #dc3545;">{{ records|length - present }} Absent</span></p>
+    </div>
+
+    <form method="POST" action="{{ url_for('teacher.update_session', session_id=att_session.id) }}">
+        <table style="width: 100%; border-collapse: collapse; margin-bottom: 1.5rem;">
+            <thead>
+                <tr style="background: var(--section-bg);">
+                    <th style="padding: 10px; text-align: left; border-bottom: 2px solid #ddd;">Student Name</th>
+                    <th style="padding: 10px; text-align: left; border-bottom: 2px solid #ddd;">Roll No</th>
+                    <th style="padding: 10px; text-align: center; border-bottom: 2px solid #ddd;">Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for record in records %}
+                <tr style="border-bottom: 1px solid #ddd;">
+                    <td style="padding: 10px;">{{ record.student.name }}</td>
+                    <td style="padding: 10px;">{{ record.student.roll_number or 'N/A' }}</td>
+                    <td style="padding: 10px; text-align: center;">
+                         <label style="margin-right: 15px; cursor: pointer;">
+                             <input type="radio" name="student_{{ record.student_id }}" value="present" {% if record.status == 'present' %}checked{% endif %} style="width: auto; margin-right: 5px;"> Present
+                         </label>
+                         <label style="cursor: pointer; color: #dc3545;">
+                             <input type="radio" name="student_{{ record.student_id }}" value="absent" {% if record.status == 'absent' %}checked{% endif %} style="width: auto; margin-right: 5px;"> Absent
+                         </label>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <button type="submit" class="btn" style="width: 100%; padding: 1rem;">Update Attendance</button>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,109 @@
+{% extends 'layout.html' %}
+
+{% block title %}Create Quiz - Quiz Platform{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 800px; margin: 0 auto;">
+    <h2 style="color: var(--accent-color); margin-bottom: 1.5rem;">Create New Quiz</h2>
+    <form method="POST" action="{{ url_for('teacher.create_quiz') }}">
+        
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+            <div class="form-group">
+                <label for="title">Quiz Title</label>
+                <input type="text" id="title" name="title" required>
+            </div>
+            <div class="form-group">
+                <label for="category">Category</label>
+                <input type="text" id="category" name="category" required>
+            </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 1rem;">
+            <div class="form-group">
+                <label for="duration">Duration (mins)</label>
+                <input type="number" id="duration" name="duration" min="1" required>
+            </div>
+            <div class="form-group">
+                <label for="standard">Target Standard</label>
+                <select id="standard" name="standard" required>
+                    <option value="" disabled selected>Select standard</option>
+                    <option value="FE">FE</option>
+                    <option value="SE">SE</option>
+                    <option value="TE">TE</option>
+                    <option value="BE">BE</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="division">Target Division</label>
+                <select id="division" name="division" required>
+                    <option value="A">A</option>
+                    <option value="B">B</option>
+                    <option value="BOTH">Both</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="deadline">Quiz Deadline</label>
+                <input type="datetime-local" id="deadline" name="deadline" required>
+            </div>
+        </div>
+        
+        <hr style="border: 0; border-top: 1px solid #eee; margin: 2rem 0;">
+        
+        <div id="questions-container">
+            <!-- Question templates injected here via JS -->
+        </div>
+        
+        <div style="margin-bottom: 2rem; text-align: center;">
+            <button type="button" id="add-question-btn" class="btn btn-secondary">+ Add Question</button>
+        </div>
+        
+        <button type="submit" class="btn" style="width: 100%; padding: 1rem;">Publish Quiz</button>
+    </form>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    let questionCount = 0;
+    
+    document.getElementById('add-question-btn').addEventListener('click', () => {
+        questionCount++;
+        const container = document.getElementById('questions-container');
+        
+        const qHtml = `
+            <div class="card" style="background-color: var(--section-bg); border: none;">
+                <h4>Question ${questionCount}</h4>
+                <div class="form-group">
+                    <label>Question Text</label>
+                    <input type="text" name="q${questionCount}_text" required>
+                </div>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                    <div class="form-group">
+                        <label>Option 1 <input type="radio" name="q${questionCount}_correct" value="1" required style="width: auto;"></label>
+                        <input type="text" name="q${questionCount}_opt1" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Option 2 <input type="radio" name="q${questionCount}_correct" value="2" style="width: auto;"></label>
+                        <input type="text" name="q${questionCount}_opt2" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Option 3 <input type="radio" name="q${questionCount}_correct" value="3" style="width: auto;"></label>
+                        <input type="text" name="q${questionCount}_opt3" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Option 4 <input type="radio" name="q${questionCount}_correct" value="4" style="width: auto;"></label>
+                        <input type="text" name="q${questionCount}_opt4" required>
+                    </div>
+                </div>
+                <p style="font-size: 0.8rem; color: #666;">* Select the radio button corresponding to the correct option.</p>
+            </div>
+        `;
+        
+        container.insertAdjacentHTML('beforeend', qHtml);
+    });
+    
+    // Add first question on load
+    document.getElementById('add-question-btn').click();
+</script>
+{% endblock %}

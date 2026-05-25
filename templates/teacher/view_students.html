@@ -1,0 +1,63 @@
+{% extends 'layout.html' %}
+
+{% block title %}View Students - Quiz Platform{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2 style="margin-top: 0;">Student List</h2>
+    
+    <form method="GET" action="{{ url_for('teacher.view_students') }}" style="display: flex; gap: 1rem; align-items: flex-end; margin-bottom: 2rem;">
+        <div class="form-group" style="margin: 0; flex: 1;">
+            <label>Search (Name/Email)</label>
+            <input type="text" name="search" value="{{ request.args.get('search', '') }}">
+        </div>
+        <div class="form-group" style="margin: 0;">
+            <label>Standard</label>
+            <input type="text" name="standard" value="{{ request.args.get('standard', '') }}" style="width: 100px;">
+        </div>
+        <div class="form-group" style="margin: 0;">
+            <label>Division</label>
+            <select name="division" style="width: 80px;">
+                <option value="">All</option>
+                <option value="A" {% if request.args.get('division') == 'A' %}selected{% endif %}>A</option>
+                <option value="B" {% if request.args.get('division') == 'B' %}selected{% endif %}>B</option>
+            </select>
+        </div>
+        <div class="form-group" style="margin: 0;">
+            <label>Sort By</label>
+            <select name="sort_by" style="width: 100px;">
+                <option value="name" {% if request.args.get('sort_by') == 'name' %}selected{% endif %}>Name (A-Z)</option>
+                <option value="score" {% if request.args.get('sort_by') == 'score' %}selected{% endif %}>Highest Score</option>
+            </select>
+        </div>
+        <button type="submit" class="btn">Filter</button>
+    </form>
+    
+    {% if students %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Standard</th>
+                    <th>Div</th>
+                    <th>Total Score</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for s in students %}
+                <tr>
+                    <td><strong>{{ s.name }}</strong></td>
+                    <td>{{ s.email }}</td>
+                    <td>{{ s.standard }}</td>
+                    <td>{{ s.division }}</td>
+                    <td style="color: var(--accent-color); font-weight: bold;">{{ s.total_score }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p>No students found matching the criteria.</p>
+    {% endif %}
+</div>
+{% endblock %}

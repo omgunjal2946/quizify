@@ -1,0 +1,93 @@
+{% extends 'layout.html' %}
+
+{% block title %}Attempt Quiz: {{ quiz.title }}{% endblock %}
+
+{% block extra_head %}
+<!-- Require anti cheat -->
+<script src="{{ url_for('static', filename='js/anti_cheat.js') }}"></script>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #eee; padding-bottom: 1rem; margin-bottom: 2rem;">
+        <h2 style="margin: 0;">{{ quiz.title }}</h2>
+        <div style="font-weight: 600; color: #dc3545;" id="timer">Loading...</div>
+    </div>
+    
+    <form id="quizForm" method="POST" action="{{ url_for('student.submit_quiz', quiz_id=quiz.id) }}">
+        {% for item in questions %}
+            <div class="form-group" style="margin-bottom: 2rem;">
+                <p style="font-weight: 600; font-size: 1.1rem; margin-bottom: 1rem;">{{ loop.index }}. {{ item.question.question_text }}</p>
+                
+                <div style="display: flex; flex-direction: column; gap: 0.5rem; margin-left: 1rem;">
+                    {% for option in item.options %}
+                        <label style="display: flex; align-items: center; cursor: pointer; font-weight: normal;">
+                            <input type="radio" name="question_{{ item.question.id }}" value="{{ option.id }}" style="width: auto; margin-right: 0.5rem;">
+                            {{ option.option_text }}
+                        </label>
+                    {% endfor %}
+                </div>
+            </div>
+        {% endfor %}
+        
+        <button type="submit" class="btn" style="padding: 1rem 3rem; font-size: 1.1rem;">Submit Quiz</button>
+    </form>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    // Timer Logic
+    const durationMins = {{ quiz.duration }};
+    let timeRemaining = durationMins * 60;
+    
+    const timerEl = document.getElementById('timer');
+    const updateTimer = () => {
+        const mins = Math.floor(timeRemaining / 60);
+        const secs = timeRemaining % 60;
+        timerEl.innerText = `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')} Remaining`;
+        
+        if (timeRemaining <= 0) {
+            alert('Time is up! Auto-submitting...');
+            document.getElementById('quizForm').dataset.submitted = 'true';
+            document.getElementById('quizForm').submit();
+        } else {
+            timeRemaining--;
+        }
+    };
+    
+    updateTimer();
+    setInterval(updateTimer, 1000);
+
+    // LocalStorage State Retention
+    const quizId = 'quiz_{{ quiz.id }}';
+    const form = document.getElementById('quizForm');
+    
+    // 1. Restore previous answers if page refreshed
+    const savedState = localStorage.getItem(quizId);
+    if (savedState) {
+        const answers = JSON.parse(savedState);
+        for (const [name, value] of Object.entries(answers)) {
+            const radio = document.querySelector(`input[name="${name}"][value="${value}"]`);
+            if (radio) {
+                radio.checked = true;
+            }
+        }
+    }
+
+    // 2. Save answers to localStorage every time an option is clicked
+    form.addEventListener('change', (e) => {
+        if (e.target.type === 'radio') {
+            const currentAnswers = savedState ? JSON.parse(localStorage.getItem(quizId)) || {} : {};
+            currentAnswers[e.target.name] = e.target.value;
+            localStorage.setItem(quizId, JSON.stringify(currentAnswers));
+        }
+    });
+
+    // 3. Clear storage and mark as intentionally submitted on manual form submit
+    form.addEventListener('submit', (e) => {
+        form.dataset.submitted = 'true';
+        localStorage.removeItem(quizId);
+    });
+</script>
+{% endblock %}

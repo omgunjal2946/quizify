@@ -1,0 +1,75 @@
+{% extends 'layout.html' %}
+
+{% block title %}Result: {{ quiz.title }}{% endblock %}
+
+{% block content %}
+<div class="card" style="text-align: center; max-width: 800px; margin: 2rem auto;">
+    <h2 style="color: var(--accent-color);">Quiz Submitted Successfully</h2>
+    <p style="font-size: 1.2rem; margin: 1rem 0;">Your Score: <strong style="font-size: 2.5rem; color: #28a745;">{{ attempt.score }}</strong> / {{ quiz.questions|length }}</p>
+    
+    <div style="margin: 2rem 0;">
+        <a href="{{ url_for('student.dashboard') }}" class="btn">Back to Dashboard</a>
+        <a href="{{ url_for('student.leaderboard') }}" class="btn btn-secondary" style="margin-left: 1rem;">View Leaderboard</a>
+    </div>
+</div>
+
+<div class="card" style="max-width: 800px; margin: 0 auto; background: transparent; padding: 0; box-shadow: none;">
+    <h3 style="margin-bottom: 1.5rem;">Detailed Review</h3>
+    
+    {% for answer in attempt.answers %}
+    <div class="card" style="margin-bottom: 1.5rem; border-left: 5px solid 
+        {% if not answer.selected_option_id %}#888
+        {% elif answer.selected_option and answer.selected_option.is_correct %}#28a745
+        {% else %}#dc3545{% endif %};">
+        
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem;">
+            <h4 style="margin: 0; font-size: 1.1rem; line-height: 1.5;">{{ loop.index }}. {{ answer.question.question_text }}</h4>
+            <div style="flex-shrink: 0; margin-left: 1rem;">
+                {% if not answer.selected_option_id %}
+                    <span style="background: #e2e3e5; color: #383d41; padding: 4px 8px; border-radius: 4px; font-size: 0.85rem; font-weight: bold;">⚪ Skipped</span>
+                {% elif answer.selected_option.is_correct %}
+                    <span style="background: #d4edda; color: #155724; padding: 4px 8px; border-radius: 4px; font-size: 0.85rem; font-weight: bold;">✅ Correct</span>
+                {% else %}
+                    <span style="background: #f8d7da; color: #721c24; padding: 4px 8px; border-radius: 4px; font-size: 0.85rem; font-weight: bold;">❌ Wrong</span>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+            {% for opt in answer.question.options %}
+            <div style="padding: 0.75rem; border-radius: 6px; border: 1px solid 
+                {% if opt.is_correct %}#28a745
+                {% elif opt.id == answer.selected_option_id %}#dc3545
+                {% else %}#ddd{% endif %};
+                background-color: 
+                {% if opt.is_correct %}#f2fdf5
+                {% elif opt.id == answer.selected_option_id %}#fdf3f4
+                {% else %}#fafafa{% endif %};
+                display: flex; align-items: center;">
+                
+                <div style="flex-grow: 1;">
+                    {{ opt.option_text }}
+                </div>
+                
+                <div style="font-size: 1.2rem; margin-left: 10px;">
+                    {% if opt.is_correct %}
+                        ✅
+                    {% elif opt.id == answer.selected_option_id %}
+                        ❌
+                    {% endif %}
+                    {% if opt.id == answer.selected_option_id %}
+                        <span style="font-size: 0.8rem; color: #666; margin-left: 5px;">(Your Answer)</span>
+                    {% endif %}
+                    {% if opt.is_correct and opt.id != answer.selected_option_id %}
+                        <span style="font-size: 0.8rem; color: #28a745; margin-left: 5px;">(Correct Answer)</span>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        
+    </div>
+    {% endfor %}
+
+</div>
+{% endblock %}

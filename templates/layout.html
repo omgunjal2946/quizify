@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Quiz Platform{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <!-- Load Inter Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+    <nav>
+        <a href="{{ url_for('index') }}" class="nav-brand">QuizPlatform</a>
+        <div class="nav-links">
+            {% if session.get('user_id') %}
+                {% if session.get('user_role') == 'student' %}
+                    <a href="{{ url_for('student.dashboard') }}">Dashboard</a>
+                    <a href="{{ url_for('student.leaderboard') }}">Leaderboard</a>
+                    <a href="{{ url_for('student.notices') }}">📢 Notices</a>
+                    <a href="{{ url_for('student.attendance') }}">📅 Attendance</a>
+                    <a href="{{ url_for('student.view_assignments') }}">📝 Assignments</a>
+                    <a href="{{ url_for('student.calendar') }}">📅 Calendar</a>
+                    <a href="{{ url_for('student.chat') }}">💬 Chat</a>
+                {% elif session.get('user_role') == 'teacher' %}
+                    <a href="{{ url_for('teacher.dashboard') }}">Dashboard</a>
+                    <a href="{{ url_for('teacher.view_students') }}">Students</a>
+                    <a href="{{ url_for('teacher.notices') }}">📢 Notices</a>
+                    <a href="{{ url_for('teacher.attendance') }}">📅 Attendance</a>
+                    <a href="{{ url_for('teacher.view_assignments') }}">📝 Assignments</a>
+                    <a href="{{ url_for('teacher.chat') }}">💬 Chat</a>
+                {% elif session.get('user_role') == 'admin' %}
+                    <a href="{{ url_for('admin.dashboard') }}">Dashboard</a>
+                {% endif %}
+                <a href="{{ url_for('auth.logout') }}" class="btn btn-secondary">Logout</a>
+            {% else %}
+                <a href="{{ url_for('auth.register_student') }}">Student Register</a>
+                <a href="{{ url_for('auth.register_teacher') }}">Teacher Register</a>
+                <a href="{{ url_for('auth.login') }}" class="btn">Login</a>
+            {% endif %}
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="alerts">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+              {% if messages %}
+                {% for category, message in messages %}
+                  <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+              {% endif %}
+            {% endwith %}
+        </div>
+        
+        {% block content %}{% endblock %}
+    </div>
+    
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+    {% block extra_scripts %}{% endblock %}
+</body>
+</html>

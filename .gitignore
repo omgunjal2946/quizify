@@ -1,0 +1,21 @@
+# Python cache files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Environments
+.env
+.venv
+env/
+venv/
+ENV/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# User Uploads
+app/static/uploads/assignments/*
+app/static/uploads/submissions/*
+!app/static/uploads/assignments/.gitkeep
+!app/static/uploads/submissions/.gitkeep

@@ -1,0 +1,74 @@
+{% extends 'layout.html' %}
+
+{% block title %}My Attendance - Quiz Platform{% endblock %}
+
+{% block content %}
+<div style="max-width: 800px; margin: 0 auto;">
+
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+        <h2 style="margin: 0;">📅 My Attendance Dashboard</h2>
+    </div>
+
+    <!-- Summary Widgets -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem; margin-bottom: 2rem;">
+        <div class="card" style="text-align: center; border-bottom: 4px solid var(--accent-color);">
+            <h3 style="margin-top: 0; color: #555;">Total Classes</h3>
+            <div style="font-size: 2.5rem; font-weight: bold;">{{ total_sessions }}</div>
+        </div>
+        
+        <div class="card" style="text-align: center; border-bottom: 4px solid #28a745;">
+            <h3 style="margin-top: 0; color: #555;">Classes Attended</h3>
+            <div style="font-size: 2.5rem; font-weight: bold; color: #28a745;">{{ present_count }}</div>
+        </div>
+
+        <div class="card" style="text-align: center; border-bottom: 4px solid 
+            {% if percentage >= 75 %}#28a745{% elif percentage >= 60 %}#f0a500{% else %}#dc3545{% endif %};">
+            <h3 style="margin-top: 0; color: #555;">Attendance Record</h3>
+            <div style="font-size: 2.5rem; font-weight: bold; color: 
+            {% if percentage >= 75 %}#28a745{% elif percentage >= 60 %}#f0a500{% else %}#dc3545{% endif %};">
+                {{ percentage }}%
+            </div>
+            {% if percentage < 75 and total_sessions > 0 %}
+                <p style="margin: 0.5rem 0 0; color: #dc3545; font-size: 0.85rem;">Warning: Below 75% required.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Record List -->
+    <h3>Class History</h3>
+    {% if records %}
+        <div style="background: white; border-radius: 8px; box-shadow: var(--card-shadow); overflow: hidden;">
+            <table style="width: 100%; border-collapse: collapse;">
+                <thead>
+                    <tr style="background: var(--section-bg);">
+                        <th style="padding: 15px; text-align: left; border-bottom: 2px solid #eee;">Date</th>
+                        <th style="padding: 15px; text-align: left; border-bottom: 2px solid #eee;">Teacher</th>
+                        <th style="padding: 15px; text-align: right; border-bottom: 2px solid #eee;">Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for record in records %}
+                    <tr style="border-bottom: 1px solid #eee;">
+                        <td style="padding: 15px;">{{ record.session.date.strftime('%d %b %Y') }}</td>
+                        <td style="padding: 15px;">{{ record.session.teacher.name }}</td>
+                        <td style="padding: 15px; text-align: right;">
+                            {% if record.status == 'present' %}
+                                <span style="background: #e6f4ea; color: #1e8e3e; padding: 5px 12px; border-radius: 20px; font-weight: 500; font-size: 0.9rem;">Present</span>
+                            {% else %}
+                                <span style="background: #fce8e6; color: #d93025; padding: 5px 12px; border-radius: 20px; font-weight: 500; font-size: 0.9rem;">Absent</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="card" style="text-align: center; color: #888; padding: 3rem;">
+            <div style="font-size: 3rem; margin-bottom: 1rem;">🗓️</div>
+            <h3 style="margin: 0 0 0.5rem;">No Attendance Records</h3>
+            <p style="margin: 0;">Your teachers haven't recorded attendance for your class yet.</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

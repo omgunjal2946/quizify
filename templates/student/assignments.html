@@ -1,0 +1,80 @@
+{% extends 'layout.html' %}
+
+{% block title %}Assignments - Quiz Platform{% endblock %}
+
+{% block content %}
+<div style="max-width: 1000px; margin: 0 auto;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+        <h2 style="color: var(--accent-color); margin: 0;">Your Class Assignments</h2>
+    </div>
+
+    {% if assignments %}
+        <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+            {% for item in assignments %}
+                {% set ass = item.assignment %}
+                {% set sub = item.submission %}
+                <div class="card" style="margin-bottom: 0;">
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem;">
+                        <div>
+                            <h3 style="margin: 0 0 0.5rem 0; color: var(--text-color);">{{ ass.title }}</h3>
+                            <p style="margin: 0 0 1rem 0; color: #555; font-size: 0.95rem;">{{ ass.description }}</p>
+                            
+                            <div style="display: flex; gap: 1.5rem; flex-wrap: wrap; font-size: 0.85rem; color: #666;">
+                                <span>📅 <strong>Deadline:</strong> {{ ass.deadline.strftime('%d-%b-%Y %I:%M %p') }}</span>
+                                <span>🎯 <strong>Max Marks:</strong> {{ ass.max_marks }}</span>
+                                {% if ass.file_path %}
+                                    <span>📎 <strong>Worksheet:</strong> <a href="{{ url_for('static', filename=ass.file_path) }}" target="_blank" style="color: var(--accent-color); font-weight: 600; text-decoration: none;">Download File</a></span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <div style="text-align: right; min-width: 180px;">
+                            {% if sub %}
+                                <div style="display: inline-block; padding: 0.4rem 0.8rem; border-radius: 4px; background-color: #d4edda; color: #155724; font-weight: 600; font-size: 0.85rem; margin-bottom: 0.5rem;">
+                                    Submitted
+                                </div>
+                                <div style="font-size: 0.8rem; color: #666; margin-bottom: 0.5rem;">
+                                    on {{ sub.submitted_at.strftime('%d-%b-%Y %I:%M %p') }}
+                                </div>
+                                {% if sub.is_late %}
+                                    <div style="color: #dc3545; font-weight: 700; font-size: 0.85rem; margin-bottom: 0.5rem;">
+                                        ⚠️ Late Submission
+                                    </div>
+                                {% endif %}
+                                
+                                <div style="border-top: 1px solid #eee; padding-top: 0.5rem; margin-top: 0.5rem; font-size: 0.9rem;">
+                                    <strong>Marks:</strong> 
+                                    {% if sub.marks is not none %}
+                                        <span style="color: var(--accent-color); font-weight: 700; font-size: 1.1rem;">{{ sub.marks }}</span> / {{ ass.max_marks }}
+                                    {% else %}
+                                        <span style="color: #666; font-style: italic;">Ungraded</span>
+                                    {% endif %}
+                                </div>
+                                {% if sub.feedback %}
+                                    <div style="font-size: 0.8rem; color: #555; background-color: #f9f9f9; padding: 0.4rem; border-radius: 4px; text-align: left; margin-top: 0.5rem;">
+                                        <strong>Feedback:</strong> {{ sub.feedback }}
+                                    </div>
+                                {% endif %}
+                            {% else %}
+                                {% if item.is_past_deadline %}
+                                    <div style="display: inline-block; padding: 0.4rem 0.8rem; border-radius: 4px; background-color: #f8d7da; color: #721c24; font-weight: 700; font-size: 0.85rem; margin-bottom: 0.5rem;">
+                                        ⚠️ Missed (Deadline Passed)
+                                    </div>
+                                {% else %}
+                                    <a href="{{ url_for('student.submit_assignment', assignment_id=ass.id) }}" class="btn" style="padding: 0.5rem 1.2rem; font-size: 0.9rem;">Submit Assignment</a>
+                                {% endif %}
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="card" style="text-align: center; padding: 3rem;">
+            <span style="font-size: 3rem;">📝</span>
+            <h3>No assignments posted yet</h3>
+            <p style="color: #666;">Assignments posted by your teachers will appear here.</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

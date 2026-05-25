@@ -1,0 +1,83 @@
+{% extends 'layout.html' %}
+
+{% block title %}Take Attendance - Quiz Platform{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 800px; margin: 0 auto;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+        <h2 style="color: var(--accent-color); margin: 0;">Take Attendance</h2>
+         <a href="{{ url_for('teacher.attendance') }}" class="btn btn-secondary" style="padding: 0.4rem 0.9rem;">← Back</a>
+    </div>
+
+    <!-- Class Selection Form -->
+    <form method="GET" action="{{ url_for('teacher.take_attendance') }}" style="margin-bottom: 2rem; background: var(--section-bg); padding: 1rem; border-radius: 8px;">
+        <div style="display: grid; grid-template-columns: 1fr 1fr auto; gap: 1rem; align-items: end;">
+            <div class="form-group" style="margin-bottom: 0;">
+                <label for="standard">Standard</label>
+                <select id="standard" name="standard" required>
+                    <option value="" disabled selected>Select standard</option>
+                    {% for s in standards %}
+                    <option value="{{ s }}" {% if sel_standard == s %}selected{% endif %}>{{ s }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group" style="margin-bottom: 0;">
+                <label for="division">Division</label>
+                <select id="division" name="division" required>
+                    <option value="" disabled selected>Select division</option>
+                    {% for d in divisions %}
+                    <option value="{{ d }}" {% if sel_division == d %}selected{% endif %}>{{ d }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                 <button type="submit" class="btn" style="padding: 0.75rem 1.5rem;">Load Students</button>
+            </div>
+        </div>
+    </form>
+
+    {% if sel_standard and sel_division %}
+        {% if students %}
+        <form method="POST" action="{{ url_for('teacher.take_attendance') }}">
+            <input type="hidden" name="standard" value="{{ sel_standard }}">
+            <input type="hidden" name="division" value="{{ sel_division }}">
+
+            <div class="form-group" style="margin-bottom: 1.5rem;">
+                <label for="date">Date</label>
+                <input type="date" id="date" name="date" required value="{{ today }}" max="{{ today }}" style="width: auto;">
+            </div>
+
+            <table style="width: 100%; border-collapse: collapse; margin-bottom: 1.5rem;">
+                <thead>
+                    <tr style="background: var(--section-bg);">
+                        <th style="padding: 10px; text-align: left; border-bottom: 2px solid #ddd;">Student Name</th>
+                        <th style="padding: 10px; text-align: left; border-bottom: 2px solid #ddd;">Roll No</th>
+                        <th style="padding: 10px; text-align: center; border-bottom: 2px solid #ddd;">Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for student in students %}
+                    <tr style="border-bottom: 1px solid #ddd;">
+                        <td style="padding: 10px;">{{ student.name }}</td>
+                        <td style="padding: 10px;">{{ student.roll_number or 'N/A' }}</td>
+                        <td style="padding: 10px; text-align: center;">
+                             <label style="margin-right: 15px; cursor: pointer;">
+                                 <input type="radio" name="student_{{ student.id }}" value="present" checked style="width: auto; margin-right: 5px;"> Present
+                             </label>
+                             <label style="cursor: pointer; color: #dc3545;">
+                                 <input type="radio" name="student_{{ student.id }}" value="absent" style="width: auto; margin-right: 5px;"> Absent
+                             </label>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+            <button type="submit" class="btn" style="width: 100%; padding: 1rem;">Save Attendance</button>
+        </form>
+        {% else %}
+           <div class="alert alert-info">No students found in {{ sel_standard }} - {{ sel_division }}.</div>
+        {% endif %}
+    {% endif %}
+</div>
+{% endblock %}

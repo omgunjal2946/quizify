@@ -1,0 +1,35 @@
+{% extends 'layout.html' %}
+
+{% block title %}Home - Quiz Platform{% endblock %}
+
+{% block content %}
+<div style="text-align: center; margin-bottom: 3rem;">
+    <h1 style="color: var(--accent-color); font-size: 3rem; margin-bottom: 0.5rem;">Welcome to the Quiz Platform</h1>
+    <p style="font-size: 1.2rem; color: #555;">An interactive, secure, and modern platform for conducting and managing quizzes.</p>
+    
+    <div style="margin-top: 2rem;">
+        <a href="{{ url_for('auth.register_student') }}" class="btn" style="margin-right: 1rem; padding: 1rem 2rem; font-size: 1.1rem;">Register as Student</a>
+        <a href="{{ url_for('auth.register_teacher') }}" class="btn" style="padding: 1rem 2rem; font-size: 1.1rem;">Register as Teacher</a>
+    </div>
+</div>
+
+<section style="max-width: 800px; margin: 0 auto; background-color: var(--bg-color); border: 1px solid #eee;">
+    <h2 style="border-bottom: 2px solid var(--section-bg); padding-bottom: 0.5rem;">About This Project</h2>
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-top: 1.5rem;">
+        <div>
+            <h3 style="color: var(--accent-color);">Project Details</h3>
+            <p><strong>College:</strong> MIT Academy Of Engineering</p>
+            <p><strong>Project Guide:</strong> Mr. Vijaykumar P. Mantri</p>
+        </div>
+        <div>
+            <h3 style="color: var(--accent-color);">Team Members</h3>
+            <ul style="list-style-type: none; padding: 0;">
+                <li style="padding: 0.5rem 0; border-bottom: 1px solid #f0f0f0;">Om Ashok Gunjal</li>
+                <li style="padding: 0.5rem 0; border-bottom: 1px solid #f0f0f0;">Nikhil Shivnath Vilag</li>
+                <li style="padding: 0.5rem 0; border-bottom: 1px solid #f0f0f0;">Mahesh Dattatray Jadhav</li>
+                <li style="padding: 0.5rem 0;">Aniket Rajput</li>
+            </ul>
+        </div>
+    </div>
+</section>
+{% endblock %}

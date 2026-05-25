@@ -1,0 +1,30 @@
+{% extends 'layout.html' %}
+
+{% block title %}Submit Assignment - Quiz Platform{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 600px; margin: 2rem auto;">
+    <div style="margin-bottom: 1.5rem;">
+        <a href="{{ url_for('student.view_assignments') }}" style="color: #666; text-decoration: none; font-size: 0.9rem;">← Back to Assignments</a>
+    </div>
+    
+    <h2 style="color: var(--accent-color); margin: 0 0 0.5rem 0;">Submit Assignment</h2>
+    <h3 style="margin: 0 0 1rem 0; font-weight: 600;">{{ assignment.title }}</h3>
+    <p style="color: #555; margin-bottom: 1.5rem; line-height: 1.5;">{{ assignment.description }}</p>
+    
+    <div style="background-color: var(--section-bg); padding: 1rem; border-radius: 6px; margin-bottom: 1.5rem; font-size: 0.9rem;">
+        <div>📅 <strong>Deadline:</strong> {{ assignment.deadline.strftime('%d-%b-%Y %I:%M %p') }}</div>
+        <div style="margin-top: 0.5rem;">🎯 <strong>Max Marks:</strong> {{ assignment.max_marks }}</div>
+    </div>
+    
+    <form method="POST" enctype="multipart/form-data" action="{{ url_for('student.submit_assignment', assignment_id=assignment.id) }}">
+        <div class="form-group">
+            <label for="file" style="font-weight: 600;">Upload File <span style="color: #ff4d4f;">*</span></label>
+            <input type="file" id="file" name="file" required style="border: 1px dashed #ccc; padding: 1.5rem; text-align: center; background-color: #fafafa; border-radius: 6px; cursor: pointer; display: block; width: 100%;">
+            <p style="font-size: 0.8rem; color: #666; margin-top: 0.5rem;">Allowed file formats: PDF, PNG, JPG, JPEG, DOC, DOCX. Max file size: 10MB.</p>
+        </div>
+        
+        <button type="submit" class="btn" style="width: 100%; margin-top: 1rem; padding: 0.8rem;">Upload and Submit</button>
+    </form>
+</div>
+{% endblock %}

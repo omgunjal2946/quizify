@@ -1,0 +1,35 @@
+{% extends 'layout.html' %}
+
+{% block title %}Student Dashboard - Quiz Platform{% endblock %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+    <h2>Welcome, {{ student.name }}</h2>
+    <div style="text-align: right; color: #666;">
+        Standard: <strong>{{ student.standard }}</strong> | Div: <strong>{{ student.division }}</strong>
+    </div>
+</div>
+
+<section>
+    <h3>Available Quizzes</h3>
+    {% if quizzes %}
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.5rem; margin-top: 1rem;">
+            {% for quiz in quizzes %}
+                <div class="card" style="margin-bottom: 0;">
+                    <span style="font-size: 0.8rem; background: var(--section-bg); padding: 0.2rem 0.5rem; border-radius: 4px;">{{ quiz.category }}</span>
+                    <h4 style="margin: 0.5rem 0;">{{ quiz.title }}</h4>
+                    <p style="color: #666; font-size: 0.9rem; margin-bottom: 1rem;">Duration: {{ quiz.duration }} mins</p>
+                    
+                    {% if quiz.id in attempted_quiz_ids %}
+                        <a href="{{ url_for('student.result', quiz_id=quiz.id) }}" class="btn btn-secondary" style="width: 100%; display: block; text-align: center; box-sizing: border-box;">View Result</a>
+                    {% else %}
+                        <a href="{{ url_for('student.attempt_quiz', quiz_id=quiz.id) }}" class="btn" style="width: 100%; display: block; text-align: center; box-sizing: border-box;">Attempt Quiz</a>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p>No quizzes available for your standard and division currently.</p>
+    {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,46 @@
+{% extends 'layout.html' %}
+
+{% block title %}Manage Assignments - Quiz Platform{% endblock %}
+
+{% block content %}
+<div style="max-width: 1000px; margin: 0 auto;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+        <h2 style="color: var(--accent-color); margin: 0;">Manage Assignments</h2>
+        <a href="{{ url_for('teacher.create_assignment') }}" class="btn">+ Create Assignment</a>
+    </div>
+
+    {% if assignments %}
+        <div style="display: flex; flex-direction: column; gap: 1rem;">
+            {% for ass in assignments %}
+                <div class="card" style="margin-bottom: 0;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+                        <div>
+                            <h3 style="margin: 0 0 0.5rem 0;">{{ ass.title }}</h3>
+                            <p style="margin: 0 0 1rem 0; color: #666; font-size: 0.9rem;">{{ ass.description }}</p>
+                            
+                            <div style="display: flex; gap: 1.5rem; flex-wrap: wrap; font-size: 0.8rem; color: #555;">
+                                <span>📚 <strong>Target:</strong> Standard {{ ass.standard }} (Div: {{ ass.division }})</span>
+                                <span>🎯 <strong>Max Marks:</strong> {{ ass.max_marks }}</span>
+                                <span>📅 <strong>Deadline:</strong> {{ ass.deadline.strftime('%d-%b-%Y %I:%M %p') }}</span>
+                            </div>
+                        </div>
+                        
+                        <div style="text-align: right; min-width: 150px;">
+                            <div style="font-size: 0.95rem; margin-bottom: 0.75rem;">
+                                <strong>Submissions:</strong> <span style="font-weight: 700; color: var(--accent-color); font-size: 1.1rem;">{{ ass.submissions|length }}</span>
+                            </div>
+                            <a href="{{ url_for('teacher.assignment_details', assignment_id=ass.id) }}" class="btn btn-secondary" style="padding: 0.4rem 1rem; font-size: 0.85rem;">View Submissions</a>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="card" style="text-align: center; padding: 3rem;">
+            <span style="font-size: 3rem;">📂</span>
+            <h3>No assignments created yet</h3>
+            <p style="color: #666;">Create your first assignment by clicking the "Create Assignment" button above.</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,99 @@
+{% extends 'layout.html' %}
+
+{% block title %}Assignment Submissions - Quiz Platform{% endblock %}
+
+{% block content %}
+<div style="max-width: 1100px; margin: 0 auto;">
+    <div style="margin-bottom: 1.5rem;">
+        <a href="{{ url_for('teacher.view_assignments') }}" style="color: #666; text-decoration: none; font-size: 0.9rem;">← Back to Assignments</a>
+    </div>
+
+    <!-- Assignment Meta Card -->
+    <div class="card" style="background-color: var(--section-bg); border: none;">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem;">
+            <div>
+                <h2 style="margin: 0 0 0.5rem 0; color: var(--accent-color);">{{ assignment.title }}</h2>
+                <p style="margin: 0 0 1rem 0; line-height: 1.5;">{{ assignment.description }}</p>
+                
+                <div style="display: flex; gap: 2rem; flex-wrap: wrap; font-size: 0.85rem; color: #555;">
+                    <span>📚 <strong>Target:</strong> Standard {{ assignment.standard }} (Div: {{ assignment.division }})</span>
+                    <span>🎯 <strong>Max Marks:</strong> {{ assignment.max_marks }}</span>
+                    <span>📅 <strong>Deadline:</strong> {{ assignment.deadline.strftime('%d-%b-%Y %I:%M %p') }}</span>
+                    {% if assignment.file_path %}
+                        <span>📎 <strong>Worksheet:</strong> <a href="{{ url_for('static', filename=assignment.file_path) }}" target="_blank" style="color: var(--accent-color); font-weight: 600; text-decoration: none;">Download File</a></span>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <div style="background-color: var(--bg-color); padding: 1rem 1.5rem; border-radius: 6px; text-align: center; border: 1px solid #eaeaea; min-width: 140px;">
+                <div style="font-size: 1.8rem; font-weight: 700; color: var(--accent-color);">{{ submissions|length }}</div>
+                <div style="font-size: 0.8rem; color: #666; font-weight: 500;">Submissions</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Submissions Table -->
+    <h3 style="margin: 2rem 0 1rem 0; font-weight: 600;">Student Submissions</h3>
+    
+    {% if submissions %}
+        <div style="overflow-x: auto; background-color: var(--bg-color); border-radius: 8px; border: 1px solid #eaeaea; box-shadow: 0 2px 5px rgba(0,0,0,0.02);">
+            <table style="width: 100%; border-collapse: collapse; margin-top: 0;">
+                <thead>
+                    <tr style="background-color: #fafafa; border-bottom: 2px solid #eaeaea;">
+                        <th style="padding: 1rem; text-align: left; font-weight: 600;">Student details</th>
+                        <th style="padding: 1rem; text-align: left; font-weight: 600;">Submitted At</th>
+                        <th style="padding: 1rem; text-align: left; font-weight: 600;">Uploaded File</th>
+                        <th style="padding: 1rem; text-align: left; font-weight: 600;">Grading & Feedback</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for sub in submissions %}
+                        <tr style="border-bottom: 1px solid #eee; vertical-align: top;">
+                            <td style="padding: 1rem;">
+                                <div style="font-weight: 600; color: var(--text-color);">{{ sub.student.name }}</div>
+                                <div style="font-size: 0.8rem; color: #666; margin-top: 0.2rem;">Roll No: {{ sub.student.roll_number }}</div>
+                                <div style="font-size: 0.8rem; color: #666;">Email: {{ sub.student.email }}</div>
+                            </td>
+                            <td style="padding: 1rem;">
+                                <div>{{ sub.submitted_at.strftime('%d-%b-%Y %I:%M %p') }}</div>
+                                {% if sub.is_late %}
+                                    <div style="color: #dc3545; font-weight: 700; font-size: 0.85rem; margin-top: 0.4rem;">
+                                        Late Submission (Due: {{ assignment.deadline.strftime('%I:%M %p') }})
+                                    </div>
+                                {% else %}
+                                    <div style="color: #2ecc71; font-weight: 600; font-size: 0.8rem; margin-top: 0.4rem;">
+                                        On Time
+                                    </div>
+                                {% endif %}
+                            </td>
+                            <td style="padding: 1rem;">
+                                <a href="{{ url_for('static', filename=sub.file_path) }}" target="_blank" class="btn btn-secondary" style="padding: 0.4rem 0.8rem; font-size: 0.8rem; display: inline-flex; align-items: center; gap: 0.4rem;">
+                                    <span>📎</span> Download ({{ sub.file_name }})
+                                </a>
+                            </td>
+                            <td style="padding: 1rem; min-width: 320px;">
+                                <form method="POST" action="{{ url_for('teacher.grade_submission', submission_id=sub.id) }}" style="display: flex; flex-direction: column; gap: 0.5rem;">
+                                    <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                        <label style="font-size: 0.85rem; font-weight: 500;">Marks:</label>
+                                        <input type="number" name="marks" min="0" max="{{ assignment.max_marks }}" value="{{ sub.marks if sub.marks is not none else '' }}" required style="width: 80px; padding: 0.3rem 0.5rem; border: 1px solid #ccc; border-radius: 4px;" placeholder="/{{ assignment.max_marks }}">
+                                        
+                                        <button type="submit" class="btn" style="padding: 0.35rem 0.8rem; font-size: 0.8rem; border-radius: 4px;">Submit</button>
+                                    </div>
+                                    <div>
+                                        <textarea name="feedback" rows="2" style="width: 100%; padding: 0.4rem; font-size: 0.8rem; border: 1px solid #ccc; border-radius: 4px; font-family: inherit;" placeholder="Add feedback/comments...">{{ sub.feedback or '' }}</textarea>
+                                    </div>
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="card" style="text-align: center; padding: 3rem; color: #777;">
+            <span style="font-size: 2.5rem;">📥</span>
+            <p style="margin-top: 1rem;">No submissions yet for this assignment.</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,47 @@
+{% extends 'layout.html' %}
+
+{% block title %}Teacher Dashboard - Quiz Platform{% endblock %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+    <h2>Teacher Dashboard</h2>
+    <a href="{{ url_for('teacher.create_quiz') }}" class="btn">+ Create New Quiz</a>
+</div>
+
+<section>
+    <h3>Your Quizzes</h3>
+    {% if quizzes %}
+        <table style="width: 100%; border-collapse: collapse; margin-top: 1rem;">
+            <thead>
+                <tr>
+                    <th>Title</th>
+                    <th>Category</th>
+                    <th>Standard</th>
+                    <th>Division</th>
+                    <th style="width: 15%; text-align: right;">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for quiz in quizzes %}
+                <tr>
+                    <td><strong>{{ quiz.title }}</strong></td>
+                    <td>{{ quiz.category }}</td>
+                    <td>{{ quiz.standard }}</td>
+                    <td>{{ quiz.division }}</td>
+                    <td style="text-align: right; white-space: nowrap;">
+                        <a href="{{ url_for('teacher.edit_quiz', quiz_id=quiz.id) }}"
+                           class="btn btn-secondary"
+                           style="padding: 0.3rem 0.6rem; margin-right: 0.4rem;">✏️ Edit</a>
+                        <form method="POST" action="{{ url_for('teacher.delete_quiz', quiz_id=quiz.id) }}" onsubmit="return confirm('Are you sure you want to delete this quiz?');" style="display: inline;">
+                            <button type="submit" class="btn btn-secondary" style="color: #dc3545 !important; padding: 0.3rem 0.6rem;">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p>You haven't created any quizzes yet.</p>
+    {% endif %}
+</section>
+{% endblock %}
