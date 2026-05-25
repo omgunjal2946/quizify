@@ -1,3 +1,4 @@
+import os
 import pymysql
 import bcrypt
 from dotenv import load_dotenv
@@ -46,5 +47,7 @@ def init_tables_and_seed():
             print("Admin already exists.")
 
 if __name__ == '__main__':
-    create_database()
+    # Only try to create the database locally if no remote database is configured
+    if not os.environ.get('DATABASE_URL') and not os.environ.get('MYSQL_ADDON_HOST'):
+        create_database()
     init_tables_and_seed()
